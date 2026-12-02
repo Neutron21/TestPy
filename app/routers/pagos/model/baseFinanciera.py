@@ -67,7 +67,7 @@ FINANCIERAS = {
     39: "BANORTE",
     41: "RENDAFIN",
     42: "MAS LEASING",
-    44: "I MASS TURBO"
+    44: "TURBO"
 }
 MEMBRESIAS = {
     1: "PLATA",

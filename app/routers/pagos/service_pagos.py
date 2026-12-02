@@ -34,7 +34,7 @@ from app.routers.pagos.model.xepelinCalculator import XepelinCalculator
 from app.routers.pagos.model.cualliCalculator import CualliCalculator
 from app.routers.pagos.model.bancreaCalculator import BancreaCalculator
 from app.routers.pagos.model.efexCalculator import EfexCalculator
-from app.routers.pagos.model.imassturboCalculator import ImasturboCalculator
+from app.routers.pagos.model.imassturboCalculator import TurboCalculator
 from app.routers.pagos.model.pymioCalculator import PymioCalculator
 from app.routers.pagos.model.inventaleasingCalculator import InventaCalculator
 from app.routers.pagos.model.banorteCalculator import BanorteCalculator
@@ -76,7 +76,7 @@ CALCULOS = {
     39: BanorteCalculator,
     41: RendafinCalculator,
     42: MasleasingCalculator,
-    44: ImasturboCalculator
+    44: TurboCalculator
     
 
     

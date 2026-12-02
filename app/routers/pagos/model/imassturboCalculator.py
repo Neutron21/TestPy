@@ -5,7 +5,7 @@ from app.routers.pagos.model.baseFinanciera import BaseFinanciera, to_decimal_7_
 from app.models import  Pagos, ResponsePagos, Usuarios, Productos
 from app.routers.pagos.model.baseFinanciera import MEMBRESIAS, FINANCIERAS
 
-class ImasturboCalculator(BaseFinanciera):
+class TurboCalculator(BaseFinanciera):
 
  def bussinesRules(self):
 
