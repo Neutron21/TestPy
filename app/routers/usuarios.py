@@ -144,15 +144,16 @@ async def list_brokers(id_user: int, session: SessionDep):
     "/usuarios/superiores",
     response_model=List[UsuarioSimple]
 )
-async def get_usuarios_superiores(session: SessionDep):
-    rows = session.exec(
-        select(Usuarios.id, Usuarios.nombre)
-        .where(
-            Usuarios.id_superior.is_not(None),
-            Usuarios.id_superior != 0
-        )
-    ).all()
+async def get_usuarios_superiores(
+    session: SessionDep,
+    id_broker: int | None = None
+):
+    query = select(Usuarios.id, Usuarios.nombre).where(Usuarios.nivel == 2)
 
+    if id_broker is not None:
+        query = query.where(Usuarios.id_broker == id_broker)
+
+    rows = session.exec(query.order_by(Usuarios.nombre)).all()
     return [{"id": r.id, "nombre": r.nombre} for r in rows]
 
 # ============================================================

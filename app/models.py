@@ -538,4 +538,13 @@ class PolizaUpdateDTO(BaseModel):
     id_cotizacion: int
     OpCliente: Optional[str] = None
     monto: Optional[float] = None  
+
+class FinancieraCreate(BaseModel):
+    nombre: str
+    tipo: str | None = "M"
+    fase: int | None = 1
+    liga_carpeta: str | None = None
+    id_membresia: int | None = None
+    url: str | None = None
+    img: str | None = None 
     
