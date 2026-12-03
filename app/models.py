@@ -442,13 +442,6 @@ class CalculoComisionesBase(SQLModel, table=True):
     recalculado_por: int | None = None
     motivo_recalculo: str | None = None
     
-class TrackStatusCreate(CalculoComisionesBase):
-    pass
-
-class TrackStatusResponse(CalculoComisionesBase):
-    id: int
-    fecha_calculo: datetime
-
 class ResponsePagos(BaseModel):
     id_cotizacion: int
     id_financiera: int
