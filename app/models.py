@@ -6,9 +6,6 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel, EmailStr, condecimal
 from sqlmodel import DECIMAL, SQLModel, Field
 from app.db import engine
-from typing import List
-from sqlmodel import SQLModel, Field
-from typing import Optional
 
 Decimal_7_5 = condecimal(max_digits=15, decimal_places=5)
 # Una buena práctica en arquitecturas limpias es usar ORM para la capa de acceso a datos y DTO
@@ -35,23 +32,16 @@ class Financieras(FinancierasDTO,table=True):
         pass
         id: int | None = Field(default=None,primary_key=True)
 
-class Categorias(SQLModel):
-    id: int = Field(primary_key=True)
-    nombre: str = Field(default=None)
-
-class SubCategorias(SQLModel):
-    __tablename__ = "subCategorias"
-    id: int = Field(primary_key=True)
-    id_categoria: int = Field(foreign_key="categorias.id")
-    nombre: str = Field(default=None)
 
 class ProductosDTO(SQLModel):
     nombre: str = Field(default=None)
-    checklist: str = Field(default=None)
-    ch_viabilidad: str = Field(default=None)
-    institucion_id: int = Field(foreign_key="financiera.id")
+    # checklist: str = Field(default=None)
+    # ch_viabilidad: str = Field(default=None)
+    institucion_id: int = Field(foreign_key="financieras.id")
     id_categoria: int = Field(foreign_key="categorias.id")
     id_subCategoria: int = Field(foreign_key="subCategorias.id")
+    plazo: str | None = Field(default=None)
+    visible: bool | None = Field(default=None)
 
  
 class ProductoFormatoTipoPersona(SQLModel, table=True):
@@ -241,11 +231,7 @@ class Correos(CorreosDTO, table=True):
         primary_key=True
 
     )
-class Categorias(SQLModel, table=True):
-    __tablename__ = "categorias"  
-    id: int | None = Field(default=None, primary_key=True)
-    nombre: str    
-
+ 
 class ReqMail(BaseModel):
     isNew:  bool
     numCotizacion: int
@@ -385,6 +371,8 @@ class ProductosTipoPersonaDTO(ProductosDTO):
 
 class Productos(ProductosDTO, table=True):
     id: int | None = Field(default=None, primary_key=True)
+    checklist: str = Field(default="")
+    ch_viabilidad: str = Field(default="")
     plazo: Optional[str] = None
     visible: bool = Field(default=True)
 
@@ -540,4 +528,25 @@ class FinancieraCreate(BaseModel):
     id_membresia: int | None = None
     url: str | None = None
     img: str | None = None 
-    
+
+class Categorias(SQLModel, table=True):
+    __tablename__ = "categorias"
+    id: int | None = Field(default=None, primary_key=True)
+    nombre: str
+
+
+class SubCategorias(SQLModel, table=True):
+    __tablename__ = "subCategorias"
+    id: int | None = Field(default=None, primary_key=True)
+    id_categoria: int | None = Field(default=None, foreign_key="categorias.id")
+    nombre: str | None = Field(default=None)    
+
+class ProductoControlDTO(SQLModel):
+    id: int
+    nombre: str | None = None
+    financiera: str | None = None
+    institucion_id: int | None = None
+    id_categoria: int | None = None
+    id_subCategoria: int | None = None
+    plazo: str | None = None
+    visible: bool = True
