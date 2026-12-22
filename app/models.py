@@ -550,3 +550,11 @@ class ProductoControlDTO(SQLModel):
     id_subCategoria: int | None = None
     plazo: str | None = None
     visible: bool = True
+
+class ProductoUpdateDTO(SQLModel):
+    nombre: str | None = None
+    institucion_id: int | None = None
+    id_categoria: int | None = None
+    id_subCategoria: int | None = None
+    plazo: str | None = None
+    visible: bool | None = None    

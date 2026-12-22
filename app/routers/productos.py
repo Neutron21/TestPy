@@ -9,6 +9,7 @@ from app.models import (
     ProductoControlDTO,
     ProductoParametros,
     ProductoResponse,
+    ProductoUpdateDTO,
     Productos,
     ProductosDTO,
     ProductosTipoPersonaDTO,
@@ -17,6 +18,18 @@ from app.models import (
 )
 
 router = APIRouter(tags=["Productos"])
+
+
+@router.get("/subcategorias", response_model=list[SubCategorias])
+async def list_subcategorias(
+    session: SessionDep,
+    id_categoria: int | None = Query(default=None, description="Filtra por categoría"),
+):
+    query = select(SubCategorias)
+    if id_categoria is not None:
+        query = query.where(SubCategorias.id_categoria == id_categoria)
+    query = query.order_by(SubCategorias.nombre)
+    return session.exec(query).all()
 
 
 @router.get("/productos/buscar", response_model=list[ProductoControlDTO])
@@ -116,6 +129,14 @@ async def get_productos_por_sector(financiera_id: int, session: SessionDep):
 
 @router.post("/producto", response_model=ProductoControlDTO, status_code=status.HTTP_201_CREATED)
 async def create_producto(producto_data: ProductosDTO, session: SessionDep):
+    if producto_data.institucion_id is not None:
+        financiera = session.get(Financieras, producto_data.institucion_id)
+        if not financiera:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="La financiera indicada no existe",
+            )
+
     if producto_data.id_categoria is not None:
         categoria = session.get(Categorias, producto_data.id_categoria)
         if not categoria:
@@ -146,9 +167,16 @@ async def create_producto(producto_data: ProductosDTO, session: SessionDep):
     if producto.visible is None:
         producto.visible = True
 
-    session.add(producto)
-    session.commit()
-    session.refresh(producto)
+    try:
+        session.add(producto)
+        session.commit()
+        session.refresh(producto)
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="No se pudo crear el producto por restricciones de integridad",
+        )
 
     financiera_nombre = None
     if producto.institucion_id is not None:
@@ -312,3 +340,89 @@ async def get_productos_inactivos_financiera_44(session: SessionDep):
         .order_by(Productos.nombre)
     )
     return session.exec(query).all()
+
+
+@router.put("/producto/{producto_id}", response_model=ProductoControlDTO)
+async def update_producto(
+    producto_id: int,
+    producto_data: ProductoUpdateDTO,
+    session: SessionDep,
+):
+    producto = session.get(Productos, producto_id)
+    if not producto:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No existe el Producto",
+        )
+
+    updates = producto_data.model_dump(exclude_unset=True)
+
+    if "institucion_id" in updates and updates["institucion_id"] is not None:
+        financiera = session.get(Financieras, updates["institucion_id"])
+        if not financiera:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="La financiera indicada no existe",
+            )
+
+    nueva_categoria = updates.get("id_categoria", producto.id_categoria)
+    nueva_subcategoria = updates.get("id_subCategoria", producto.id_subCategoria)
+
+    if "id_categoria" in updates and updates["id_categoria"] is not None:
+        categoria = session.get(Categorias, updates["id_categoria"])
+        if not categoria:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="La categoría indicada no existe",
+            )
+
+    if "id_subCategoria" in updates and updates["id_subCategoria"] is not None:
+        subcategoria = session.get(SubCategorias, updates["id_subCategoria"])
+        if not subcategoria:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="La subcategoría indicada no existe",
+            )
+        if nueva_categoria is not None and subcategoria.id_categoria != nueva_categoria:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="La subcategoría no pertenece a la categoría seleccionada",
+            )
+    elif "id_categoria" in updates and nueva_subcategoria is not None:
+        subcategoria = session.get(SubCategorias, nueva_subcategoria)
+        if subcategoria and nueva_categoria is not None and subcategoria.id_categoria != nueva_categoria:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="La subcategoría no pertenece a la categoría seleccionada",
+            )
+
+    for campo, valor in updates.items():
+        setattr(producto, campo, valor)
+
+    try:
+        session.add(producto)
+        session.commit()
+        session.refresh(producto)
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="No se pudo actualizar el producto por restricciones de integridad",
+        )
+
+    financiera_nombre = None
+    if producto.institucion_id is not None:
+        financiera = session.get(Financieras, producto.institucion_id)
+        if financiera:
+            financiera_nombre = financiera.nombre
+
+    return ProductoControlDTO(
+        id=producto.id,
+        nombre=producto.nombre,
+        financiera=financiera_nombre,
+        institucion_id=producto.institucion_id,
+        id_categoria=producto.id_categoria,
+        id_subCategoria=producto.id_subCategoria,
+        plazo=producto.plazo,
+        visible=producto.visible,
+    )
