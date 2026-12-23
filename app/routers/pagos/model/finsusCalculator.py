@@ -60,16 +60,14 @@ class FinsusCalculator(BaseFinanciera):
         print(f"Pago Konnect: {calc_pago_konnect}, {t_pago.pago_a_konnect} de {com_apertura}")
     
         match self.id_membresia:
-            case 1:
-                porcentaje_broker = t_pago.c_plata
-                comision_broker = t_pago.c_plata * com_apertura
-            case 2:
+           
+            case 4:
                 porcentaje_broker = t_pago.c_oro
                 comision_broker = t_pago.c_oro * com_apertura
-            case 3 | 5:
+            case 5:
                 porcentaje_broker = t_pago.c_platino
                 comision_broker = t_pago.c_platino * com_apertura
-            case 4 | 6:
+            case 6:
                 porcentaje_broker = t_pago.c_diamante
                 comision_broker = t_pago.c_diamante * com_apertura
 
