@@ -52,16 +52,14 @@ class EngenCalculator(BaseFinanciera):
                         print(f"Pago Konnect: {calc_pago_konnect}, {t_pago.pago_a_konnect} de {self.cotizacion.monto}")
                     
                         match self.id_membresia:
-                            case 1:
-                                porcentaje_broker = t_pago.c_plata
-                                comision_broker = t_pago.c_plata * self.cotizacion.monto
-                            case 2:
+                            
+                            case 4:
                                 porcentaje_broker = t_pago.c_oro
                                 comision_broker = t_pago.c_oro * self.cotizacion.monto
-                            case 3 | 5:
+                            case 5:
                                 porcentaje_broker = t_pago.c_platino
                                 comision_broker = t_pago.c_platino * self.cotizacion.monto
-                            case 4 | 6:
+                            case 6:
                                 porcentaje_broker = t_pago.c_diamante
                                 comision_broker = t_pago.c_diamante * self.cotizacion.monto
                 

@@ -68,16 +68,14 @@ class KonfioCalculator(BaseFinanciera):
         
         match self.id_membresia:
 
-            case 1:
-                porcentaje_broker = self.pagos_result.c_plata
-                comision_broker = self.pagos_result.c_plata * self.cotizacion.monto
-            case 2:
+            
+            case 4:
                 porcentaje_broker = self.pagos_result.c_oro
                 comision_broker = self.pagos_result.c_oro * self.cotizacion.monto
-            case 3 | 5:
+            case 5:
                 porcentaje_broker = self.pagos_result.c_platino
                 comision_broker = self.pagos_result.c_platino * self.cotizacion.monto
-            case 4 | 6:
+            case 6:
                 porcentaje_broker = self.pagos_result.c_diamante
                 comision_broker = self.pagos_result.c_diamante * self.cotizacion.monto
         gan_konn = calc_pago_konnect - comision_broker
