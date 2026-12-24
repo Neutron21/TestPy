@@ -93,7 +93,7 @@ async def obtener_cotizaciones_por_usuario(
     )
 
 
-@router.get("/cotizacion/buscar/")
+@router.get("/cotizacion/buscar/", response_model=PaginatedCotizacionesResponse)
 async def buscador_cotizaciones(
     session: SessionDep,
     estatus: Optional[int] = Query(None),
@@ -107,6 +107,10 @@ async def buscador_cotizaciones(
     idCategoria: Optional[int] = Query(None),
     user: Optional[int] = Query(None),
     rol: Optional[str] = Query(None),
+    skip: int = Query(0, ge=0, description="Registros a omitir"),
+    limit: int = Query(
+        10, ge=1, le=100, description="Registros por página (máximo 100)"
+    ),
 ):
     if (
         user is None
@@ -176,35 +180,51 @@ async def buscador_cotizaciones(
         params["folioUserRfc"] = folioUserRfc
 
     select_fields = "c.*, uc.texto_comentario, uc.fecha_ultimo_comentario, p.nombre AS producto_nombre, cat.id AS categoria_id, cat.nombre AS categoria_nombre"
+    cte_sql = ""
+    where_sql = f"WHERE 1=1 {query_filters}"
 
     if rol != "a" and user:
-        query = f"""
+        cte_sql = """
         WITH RECURSIVE subordinates AS (
             SELECT id FROM usuarios WHERE id = :user_id
             UNION ALL
             SELECT u.id FROM usuarios u
             JOIN subordinates s ON u.id_superior = s.id
         )
-        SELECT {select_fields} FROM cotizacion c
-        {join_sql}
-        WHERE c.id_user IN (SELECT id FROM subordinates)
-        {query_filters}
-        ORDER BY c.timestamp DESC
         """
+        where_sql = (
+            f"WHERE c.id_user IN (SELECT id FROM subordinates) {query_filters}"
+        )
         params["user_id"] = user
-    else:
-        query = f"""
+
+    count_query = text(f"""
+        {cte_sql}
+        SELECT COUNT(DISTINCT c.id_cotizacion)
+        FROM cotizacion c
+        {join_sql}
+        {where_sql}
+    """)
+    total_count = session.execute(count_query, params).scalar_one()
+
+    query = text(f"""
+        {cte_sql}
         SELECT {select_fields} FROM cotizacion c
         {join_sql}
-        WHERE 1=1
-        {query_filters}
-        ORDER BY c.timestamp DESC
-        """
+        {where_sql}
+        ORDER BY c.timestamp DESC, c.id_cotizacion DESC
+        LIMIT :limit OFFSET :skip
+    """)
 
-    result = session.execute(text(query), params)
-    rows = [dict(row._mapping) for row in result]
+    result = session.execute(query, {**params, "limit": limit, "skip": skip})
+    cotizaciones = [dict(row._mapping) for row in result]
 
-    return rows
+    return PaginatedCotizacionesResponse(
+        total_count=total_count,
+        total_pages=(total_count + limit - 1) // limit,
+        current_page=(skip // limit) + 1,
+        limit=limit,
+        cotizaciones=cotizaciones,
+    )
 
 
 @router.get("/cotizacion/byFin/{id_financiera}", response_model=List[Cotizacion])

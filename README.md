@@ -12,6 +12,8 @@ Authorization: Bearer <token-de-Firebase>
 
 Los niveles `2` y `3` incluyen las cotizaciones de usuarios subordinados; el nivel `4` consulta todas las cotizaciones y no requiere `id_user`; los demás niveles consultan solo las del `id_user` indicado. La respuesta contiene `total_count`, `total_pages`, `current_page`, `limit` y el arreglo `cotizaciones`.
 
+El buscador `GET /cotizacion/buscar/` usa la misma paginación. Por ejemplo, agrega `skip=10&limit=10` a la URL con los filtros de búsqueda para obtener la segunda página de 10 resultados.
+
 # El env se encuentra dentro de la carpeta cursoFastApi
 # El comando a ejecutar para activar el entorno virtual es:
     'source ../ivan-venv/bin/activate'
