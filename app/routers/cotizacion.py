@@ -5,7 +5,16 @@ from sqlalchemy import desc, text
 from sqlmodel import select, update
 
 from app.db import SessionDep
-from app.models import Cotizacion, CotizacionDTO, EstatusUpdate, FechaPagoDTO, MontoUpdate, PolizaUpdateDTO, Sedes
+from app.models import (
+    Cotizacion,
+    CotizacionDTO,
+    EstatusUpdate,
+    FechaPagoDTO,
+    MontoUpdate,
+    PaginatedCotizacionesResponse,
+    PolizaUpdateDTO,
+    Sedes,
+)
 
 router = APIRouter(tags=["Cotizacion"])
 
@@ -19,12 +28,22 @@ async def get_cotizacion_by_id(id_cotizacion: int, session: SessionDep):
     return cotizacion
 
 
-@router.get("/cotizaciones")
+@router.get("/cotizaciones", response_model=PaginatedCotizacionesResponse)
 async def obtener_cotizaciones_por_usuario(
     session: SessionDep,
     id_user: Optional[int] = Query(None),
     nivel_user: Optional[int] = Query(None),
+    skip: int = Query(0, ge=0, description="Registros a omitir"),
+    limit: int = Query(
+        10, ge=1, le=100, description="Registros por página (máximo 100)"
+    ),
 ):
+    if nivel_user != 4 and id_user is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="id_user es requerido para consultar cotizaciones por usuario",
+        )
+
     join_sql = """
         LEFT JOIN (
             SELECT id_cotizacion, comentarios AS texto_comentario, timestamp AS fecha_ultimo_comentario,
@@ -32,30 +51,46 @@ async def obtener_cotizaciones_por_usuario(
             FROM comentarios
         ) uc ON c.id_cotizacion = uc.id_cotizacion AND uc.rn = 1
     """
-
     select_fields = "c.*, uc.texto_comentario, uc.fecha_ultimo_comentario"
+    cte_sql = ""
+    where_sql = ""
+    params: dict[str, int] = {}
 
-    if nivel_user == 4:
-        query = text(f"SELECT {select_fields} FROM cotizacion c {join_sql} ORDER BY c.timestamp DESC")
-        result = session.execute(query)
-    elif nivel_user in [2, 3]:
-        query = text(f"""
+    if nivel_user in (2, 3):
+        cte_sql = """
             WITH RECURSIVE subordinates AS (
               SELECT id FROM usuarios WHERE id = :user_id
               UNION ALL
               SELECT u.id FROM usuarios u
               INNER JOIN subordinates s ON u.id_superior = s.id
             )
-            SELECT {select_fields} FROM cotizacion c {join_sql}
-            WHERE c.id_user IN (SELECT id FROM subordinates)
-            ORDER BY c.timestamp DESC
-        """)
-        result = session.execute(query, {"user_id": id_user})
-    else:
-        query = text(f"SELECT {select_fields} FROM cotizacion c {join_sql} WHERE c.id_user = :id_user ORDER BY c.timestamp DESC")
-        result = session.execute(query, {"user_id": id_user})
+        """
+        where_sql = "WHERE c.id_user IN (SELECT id FROM subordinates)"
+        params["user_id"] = id_user
+    elif nivel_user != 4:
+        where_sql = "WHERE c.id_user = :user_id"
+        params["user_id"] = id_user
 
-    return [dict(row._mapping) for row in result.fetchall()]
+    count_query = text(f"{cte_sql} SELECT COUNT(*) FROM cotizacion c {where_sql}")
+    total_count = session.execute(count_query, params).scalar_one()
+
+    query = text(f"""
+        {cte_sql}
+        SELECT {select_fields} FROM cotizacion c {join_sql}
+        {where_sql}
+        ORDER BY c.timestamp DESC, c.id_cotizacion DESC
+        LIMIT :limit OFFSET :skip
+    """)
+    result = session.execute(query, {**params, "limit": limit, "skip": skip})
+    cotizaciones = [dict(row._mapping) for row in result.fetchall()]
+
+    return PaginatedCotizacionesResponse(
+        total_count=total_count,
+        total_pages=(total_count + limit - 1) // limit,
+        current_page=(skip // limit) + 1,
+        limit=limit,
+        cotizaciones=cotizaciones,
+    )
 
 
 @router.get("/cotizacion/buscar/")

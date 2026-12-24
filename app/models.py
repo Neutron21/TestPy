@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
-from typing import List, Optional
+from typing import Any, List, Optional
 from zoneinfo import ZoneInfo
 from pydantic import BaseModel, EmailStr, condecimal
 from sqlmodel import DECIMAL, SQLModel, Field
@@ -186,6 +186,13 @@ class CotizacionResponse(CotizacionDTO):
     id_cotizacion: int
     timestamp: datetime
     ultimo_comentario: Optional[datetime] = None    
+
+class PaginatedCotizacionesResponse(BaseModel):
+    total_count: int
+    total_pages: int
+    current_page: int
+    limit: int
+    cotizaciones: list[dict[str, Any]]
 
 
 class ComentariosDTO(SQLModel):

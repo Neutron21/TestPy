@@ -1,10 +1,22 @@
 # fastapi
 practica de fastapi con python
 
+## Paginación de cotizaciones
+
+El endpoint `GET /cotizaciones` recibe `skip` (registros que se omiten, desde `0`) y `limit` (registros por página, de `1` a `100`). Por ejemplo, para solicitar la segunda página de 10:
+
+```http
+GET /cotizaciones?id_user=42&nivel_user=2&skip=10&limit=10
+Authorization: Bearer <token-de-Firebase>
+```
+
+Los niveles `2` y `3` incluyen las cotizaciones de usuarios subordinados; el nivel `4` consulta todas las cotizaciones y no requiere `id_user`; los demás niveles consultan solo las del `id_user` indicado. La respuesta contiene `total_count`, `total_pages`, `current_page`, `limit` y el arreglo `cotizaciones`.
+
 # El env se encuentra dentro de la carpeta cursoFastApi
 # El comando a ejecutar para activar el entorno virtual es:
     'source ../ivan-venv/bin/activate'
     'source desarollo/bin/activate'
+    'source venv314/bin/activate'
     'deactivate' para desactivar el venv
 
     .\ivan-venv\Scripts\Activate
