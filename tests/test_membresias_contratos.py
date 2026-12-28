@@ -13,7 +13,7 @@ from app.models import (
     MembresiaContratoCreate,
     MembresiaContratoStatus,
 )
-from app.routers.membresias_contratos import (
+from cursoFastApi.app.routers.cp_membresias_contratos import (
     actualizar_membresia_contrato,
     crear_membresia_contrato,
     eliminar_membresia_contrato,

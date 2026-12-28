@@ -20,10 +20,9 @@ from app.utils.logger_config import logger
 
 from fastapi.staticfiles import StaticFiles
 
-from .routers import ( checklist, membresias, tareas, track_status, utms, documentos,viabilidad, subCategorias,
+from .routers import ( checklist, cp_cuotas_acordadas, cp_membresias_contratos, membresias, tareas, track_status, utms, documentos,viabilidad, subCategorias,
     financieras, productos, usuarios, formatos, producto_formato, cotizacion, comentarios, correos, estatus_tramites,
-    cp_abonos_reales, cuotas_acordadas, membresias_contratos,
-    send_mail, uploadFiles, utils, brokers, procesos, sedes)
+    cp_abonos_reales, send_mail, uploadFiles, utils, brokers, procesos, sedes)
 from .routers.pagos import (pagos)
 from dotenv import load_dotenv
 
@@ -75,13 +74,13 @@ app.include_router(comentarios.router)
 app.include_router(correos.router)
 app.include_router(cotizacion.router)
 app.include_router(cp_abonos_reales.router)
-app.include_router(cuotas_acordadas.router)
+app.include_router(cp_cuotas_acordadas.router)
+app.include_router(cp_membresias_contratos.router)
 app.include_router(documentos.router)
 app.include_router(estatus_tramites.router)
 app.include_router(financieras.router)
 app.include_router(formatos.router)
 app.include_router(membresias.router)
-app.include_router(membresias_contratos.router)
 app.include_router(pagos.router)
 app.include_router(producto_formato.router)
 app.include_router(productos.router)

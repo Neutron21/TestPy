@@ -8,7 +8,7 @@ from sqlalchemy import create_engine
 from sqlmodel import Session
 
 from app.models import CuotaAcordada, CuotaAcordadaCreate
-from app.routers.cuotas_acordadas import (
+from cursoFastApi.app.routers.cp_cuotas_acordadas import (
     actualizar_cuota_acordada,
     crear_cuota_acordada,
     eliminar_cuota_acordada,
