@@ -14,6 +14,13 @@ Los niveles `2` y `3` incluyen las cotizaciones de usuarios subordinados; el niv
 
 El buscador `GET /cotizacion/buscar/` usa la misma paginación. Por ejemplo, agrega `skip=10&limit=10` a la URL con los filtros de búsqueda para obtener la segunda página de 10 resultados.
 
+## Contratos de membresía
+
+El CRUD de `membresias_contratos` está disponible en `/membresias-contratos`: `POST` crea, `GET` lista o consulta por ID, `PUT /{id}` reemplaza los datos y `DELETE /{id}` elimina. El ID se genera automáticamente; `created_at` y `updated_at` se asignan con la hora de Ciudad de México. `iva_rate` y `status` tienen por defecto `16.00` y `activo`.
+
+El CRUD de `cuotas_acordadas` está disponible en `/cuotas-acordadas` con `POST`, `GET` (lista o por ID), `PUT /{id}` y `DELETE /{id}`. El ID se genera automáticamente y `created_at` se asigna con la hora de Ciudad de México; las actualizaciones conservan la fecha original de creación.
+
+
 # El env se encuentra dentro de la carpeta cursoFastApi
 # El comando a ejecutar para activar el entorno virtual es:
     'source ../ivan-venv/bin/activate'

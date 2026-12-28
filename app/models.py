@@ -5,6 +5,9 @@ from typing import Any, List, Optional
 from zoneinfo import ZoneInfo
 from pydantic import BaseModel, EmailStr, condecimal
 from sqlmodel import DECIMAL, SQLModel, Field
+from sqlalchemy import Enum as SQLAlchemyEnum
+from sqlalchemy.dialects.mysql import BIGINT
+from sqlalchemy import Integer
 from app.db import engine
 
 Decimal_7_5 = condecimal(max_digits=15, decimal_places=5)
@@ -321,6 +324,92 @@ class Proceso(SQLModel, table=True):
 class Membresias(SQLModel, table=True):
      id: int = Field(default=None, primary_key=True)
      nombre: str
+
+
+class MembresiaContratoConcept(str, Enum):
+    INSCRIPCION = "inscripcion"
+    RENOVACION = "renovacion"
+
+
+class MembresiaContratoStatus(str, Enum):
+    ACTIVO = "activo"
+    LIQUIDADO = "liquidado"
+    VENCIDO = "vencido"
+    CANCELADO = "cancelado"
+
+
+Decimal_12_2 = condecimal(max_digits=12, decimal_places=2)
+Decimal_5_2 = condecimal(max_digits=5, decimal_places=2)
+
+
+class MembresiaContratoBase(SQLModel):
+    user_id: int
+    id_membresia: int
+    concept: MembresiaContratoConcept = Field(
+        sa_type=SQLAlchemyEnum(
+            MembresiaContratoConcept,
+            values_callable=lambda enum_type: [item.value for item in enum_type],
+            name="membresia_contrato_concept",
+        )
+    )
+    amount: Decimal_12_2 = Field(sa_type=DECIMAL(12, 2))  # type: ignore
+    iva_rate: Decimal_5_2 = Field(default=Decimal("16.00"), sa_type=DECIMAL(5, 2))  # type: ignore
+    iva_amount: Decimal_12_2 = Field(sa_type=DECIMAL(12, 2))  # type: ignore
+    total_amount: Decimal_12_2 = Field(sa_type=DECIMAL(12, 2))  # type: ignore
+    start_date: date
+    end_date: date
+    status: MembresiaContratoStatus = Field(
+        default=MembresiaContratoStatus.ACTIVO,
+        sa_type=SQLAlchemyEnum(
+            MembresiaContratoStatus,
+            values_callable=lambda enum_type: [item.value for item in enum_type],
+            name="membresia_contrato_status",
+        ),
+    )
+
+
+class MembresiaContratoCreate(MembresiaContratoBase):
+    pass
+
+
+class MembresiaContrato(MembresiaContratoBase, table=True):
+    __tablename__ = "membresias_contratos"
+
+    id: int | None = Field(
+        default=None,
+        primary_key=True,
+        sa_type=BIGINT(unsigned=True).with_variant(Integer(), "sqlite"),
+    )
+    created_at: datetime = Field(default_factory=mexico_timestamp, nullable=False)
+    updated_at: datetime = Field(
+        default_factory=mexico_timestamp,
+        nullable=False,
+        sa_column_kwargs={"onupdate": mexico_timestamp},
+    )
+
+
+class CuotaAcordadaBase(SQLModel):
+    contract_id: int = Field(
+        sa_type=BIGINT(unsigned=True).with_variant(Integer(), "sqlite")
+    )
+    due_date: date
+    amount: Decimal_12_2 = Field(sa_type=DECIMAL(12, 2))  # type: ignore
+
+
+class CuotaAcordadaCreate(CuotaAcordadaBase):
+    pass
+
+
+class CuotaAcordada(CuotaAcordadaBase, table=True):
+    __tablename__ = "cuotas_acordadas"
+
+    id: int | None = Field(
+        default=None,
+        primary_key=True,
+        sa_type=BIGINT(unsigned=True).with_variant(Integer(), "sqlite"),
+    )
+    created_at: datetime = Field(default_factory=mexico_timestamp, nullable=False)
+
 
 class Utms(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
