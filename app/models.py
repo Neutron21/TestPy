@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel, EmailStr, condecimal
 from sqlmodel import DECIMAL, SQLModel, Field
 from sqlalchemy import Enum as SQLAlchemyEnum
+from sqlalchemy import func
 from sqlalchemy.dialects.mysql import BIGINT
 from sqlalchemy import Integer
 from app.db import engine
@@ -411,6 +412,63 @@ class CuotaAcordada(CuotaAcordadaBase, table=True):
     created_at: datetime = Field(default_factory=mexico_timestamp, nullable=False)
 
 
+class CpAbonoRealMethod(str, Enum):
+    TRANSFERENCIA = "transferencia"
+    EFECTIVO = "efectivo"
+    DEPOSITO = "deposito"
+    OTRO = "otro"
+
+
+class CpAbonoRealStatus(str, Enum):
+    ACTIVO = "activo"
+    CANCELADO = "cancelado"
+
+
+class CpAbonoRealBase(SQLModel):
+    contract_id: int = Field(
+        sa_type=BIGINT(unsigned=True).with_variant(Integer(), "sqlite")
+    )
+    paid_date: datetime
+    amount: Decimal_12_2 = Field(sa_type=DECIMAL(12, 2))  # type: ignore
+    method: CpAbonoRealMethod = Field(
+        sa_type=SQLAlchemyEnum(
+            CpAbonoRealMethod,
+            values_callable=lambda enum_type: [item.value for item in enum_type],
+            name="cp_abono_real_method",
+        )
+    )
+    reference: str | None = Field(default=None, max_length=150)
+    status: CpAbonoRealStatus = Field(
+        default=CpAbonoRealStatus.ACTIVO,
+        sa_type=SQLAlchemyEnum(
+            CpAbonoRealStatus,
+            values_callable=lambda enum_type: [item.value for item in enum_type],
+            name="cp_abono_real_status",
+        ),
+    )
+    cancelled_at: datetime | None = None
+    cancellation_reason: str | None = Field(default=None, max_length=255)
+
+
+class CpAbonoRealCreate(CpAbonoRealBase):
+    pass
+
+
+class CpAbonoReal(CpAbonoRealBase, table=True):
+    __tablename__ = "cp_abonos_reales"
+
+    id: int | None = Field(
+        default=None,
+        primary_key=True,
+        sa_type=BIGINT(unsigned=True).with_variant(Integer(), "sqlite"),
+    )
+    created_at: datetime = Field(
+        default_factory=mexico_timestamp,
+        nullable=False,
+        sa_column_kwargs={"server_default": func.current_timestamp()},
+    )
+
+
 class Utms(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     id_usuario: Optional[int] = Field(default=None, foreign_key="usuarios.id")
@@ -486,18 +544,11 @@ class Pagos(SQLModel, table=True):
     pago_a_konnect: Decimal = Field (DECIMAL(7, 5), nullable=False)
 
     c_apertura: Decimal = Field (DECIMAL(7, 5), nullable=False)
-    c_plata: Decimal = Field (DECIMAL(7, 5), nullable=False)
-    c_oro: Decimal = Field (DECIMAL(7, 5), nullable=False)
+    
     c_platino: Decimal = Field (DECIMAL(7, 5), nullable=False)
     c_diamante: Decimal = Field (DECIMAL(7, 5), nullable=False)
 
     notas: Optional[str] = Field(default=None, max_length=300)
-
-    ganancia_plata: Decimal = Field (DECIMAL(7, 5), nullable=False)
-    ganancia_oro: Decimal = Field (DECIMAL(7, 5), nullable=False)
-    ganancia_platino: Decimal = Field (DECIMAL(7, 5), nullable=False)
-    ganancia_diamante: Decimal = Field (DECIMAL(7, 5), nullable=False)
-    ganancia_konnect: Decimal = Field (DECIMAL(7, 5), nullable=False)
 
 class CalculoComisionesBase(SQLModel, table=True):
     # __tablename__ = "pagos_calculados"

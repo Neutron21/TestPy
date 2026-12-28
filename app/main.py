@@ -22,7 +22,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .routers import ( checklist, membresias, tareas, track_status, utms, documentos,viabilidad, subCategorias,
     financieras, productos, usuarios, formatos, producto_formato, cotizacion, comentarios, correos, estatus_tramites,
-    cuotas_acordadas, membresias_contratos,
+    cp_abonos_reales, cuotas_acordadas, membresias_contratos,
     send_mail, uploadFiles, utils, brokers, procesos, sedes)
 from .routers.pagos import (pagos)
 from dotenv import load_dotenv
@@ -74,6 +74,7 @@ app.include_router(checklist.router)
 app.include_router(comentarios.router)
 app.include_router(correos.router)
 app.include_router(cotizacion.router)
+app.include_router(cp_abonos_reales.router)
 app.include_router(cuotas_acordadas.router)
 app.include_router(documentos.router)
 app.include_router(estatus_tramites.router)
