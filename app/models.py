@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
-from typing import Any, List, Optional
+from typing import Any, List, Literal, Optional
 from zoneinfo import ZoneInfo
 from pydantic import BaseModel, EmailStr, condecimal
 from sqlmodel import DECIMAL, SQLModel, Field
@@ -387,6 +387,25 @@ class MembresiaContrato(MembresiaContratoBase, table=True):
         nullable=False,
         sa_column_kwargs={"onupdate": mexico_timestamp},
     )
+
+
+class ResumenContrato(SQLModel):
+    contract_id: int
+    total_contratado: Decimal
+    total_abonado: Decimal
+    saldo_pendiente: Decimal
+    saldo_a_favor: Decimal
+    porcentaje_pagado: Decimal | None
+
+
+class DetalleContrato(SQLModel):
+    id: int
+    contract_id: int
+    due_date: date
+    importe_programado: Decimal
+    importe_pagado: Decimal
+    saldo_pendiente: Decimal
+    estado: Literal["liquidada", "parcial", "atrasada", "pendiente"]
 
 
 class CuotaAcordadaBase(SQLModel):
