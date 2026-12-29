@@ -469,6 +469,36 @@ class CpAbonoReal(CpAbonoRealBase, table=True):
     )
 
 
+class CpAplicacionAbonoBase(SQLModel):
+    abono_id: int = Field(
+        sa_type=BIGINT(unsigned=True).with_variant(Integer(), "sqlite")
+    )
+    cuota_id: int = Field(
+        sa_type=BIGINT(unsigned=True).with_variant(Integer(), "sqlite")
+    )
+    amount: Decimal_12_2 = Field(sa_type=DECIMAL(12, 2))  # type: ignore
+    id_user_register: int
+
+
+class CpAplicacionAbonoCreate(CpAplicacionAbonoBase):
+    pass
+
+
+class CpAplicacionAbono(CpAplicacionAbonoBase, table=True):
+    __tablename__ = "cp_aplicacion_abonos"
+
+    id: int | None = Field(
+        default=None,
+        primary_key=True,
+        sa_type=BIGINT(unsigned=True).with_variant(Integer(), "sqlite"),
+    )
+    created_at: datetime = Field(
+        default_factory=mexico_timestamp,
+        nullable=False,
+        sa_column_kwargs={"server_default": func.current_timestamp()},
+    )
+
+
 class Utms(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     id_usuario: Optional[int] = Field(default=None, foreign_key="usuarios.id")
