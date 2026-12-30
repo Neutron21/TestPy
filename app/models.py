@@ -3,9 +3,9 @@ from decimal import Decimal
 from enum import Enum
 from typing import Any, List, Literal, Optional
 from zoneinfo import ZoneInfo
-from pydantic import BaseModel, EmailStr, condecimal
+from pydantic import BaseModel, EmailStr, condecimal, model_validator
 from sqlmodel import DECIMAL, SQLModel, Field
-from sqlalchemy import Enum as SQLAlchemyEnum
+from sqlalchemy import Column, DateTime, Enum as SQLAlchemyEnum
 from sqlalchemy import func
 from sqlalchemy.dialects.mysql import BIGINT
 from sqlalchemy import Integer
@@ -350,7 +350,7 @@ class MembresiaContratoBase(SQLModel):
         sa_type=SQLAlchemyEnum(
             MembresiaContratoConcept,
             values_callable=lambda enum_type: [item.value for item in enum_type],
-            name="membresia_contrato_concept",
+            # name="membresia_contrato_concept",
         )
     )
     amount: Decimal_12_2 = Field(sa_type=DECIMAL(12, 2))  # type: ignore
@@ -364,17 +364,25 @@ class MembresiaContratoBase(SQLModel):
         sa_type=SQLAlchemyEnum(
             MembresiaContratoStatus,
             values_callable=lambda enum_type: [item.value for item in enum_type],
-            name="membresia_contrato_status",
+            # name="membresia_contrato_status",
         ),
     )
 
 
 class MembresiaContratoCreate(MembresiaContratoBase):
     pass
+    @model_validator(mode="after")
+    def validar_fechas(self):
+        if self.end_date < self.start_date:
+            raise ValueError(
+                "La fecha de finalización no puede ser "
+                "anterior a la fecha de inicio."
+            )
 
+        return self
 
 class MembresiaContrato(MembresiaContratoBase, table=True):
-    __tablename__ = "membresias_contratos"
+    __tablename__ = "cp_contrato_membresia"
 
     id: int | None = Field(
         default=None,
@@ -421,7 +429,7 @@ class CuotaAcordadaCreate(CuotaAcordadaBase):
 
 
 class CuotaAcordada(CuotaAcordadaBase, table=True):
-    __tablename__ = "cuotas_acordadas"
+    __tablename__ = "cp_cuotas_acordadas"
 
     id: int | None = Field(
         default=None,
@@ -453,7 +461,7 @@ class CpAbonoRealBase(SQLModel):
         sa_type=SQLAlchemyEnum(
             CpAbonoRealMethod,
             values_callable=lambda enum_type: [item.value for item in enum_type],
-            name="cp_abono_real_method",
+            # name="cp_abono_real_method",
         )
     )
     reference: str | None = Field(default=None, max_length=150)
@@ -462,10 +470,13 @@ class CpAbonoRealBase(SQLModel):
         sa_type=SQLAlchemyEnum(
             CpAbonoRealStatus,
             values_callable=lambda enum_type: [item.value for item in enum_type],
-            name="cp_abono_real_status",
+            # name="cp_abono_real_status",
         ),
     )
-    cancelled_at: datetime | None = None
+    cancelled_at: datetime | None = Field(
+        default=None,
+        sa_column=Column(DateTime(timezone=True), nullable=True),
+    )
     cancellation_reason: str | None = Field(default=None, max_length=255)
 
 

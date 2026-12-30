@@ -3,8 +3,11 @@ from sqlmodel import select
 
 from app.db import SessionDep
 from app.models import CpAbonoReal, CpAbonoRealCreate
+from app.routers.pagos.service_abonos_membresias import registrar_abono_fifo
 
 router = APIRouter(tags=["Abonos reales"])
+
+# class AbonoRegister:
 
 
 @router.post(
@@ -19,6 +22,38 @@ def crear_cp_abono_real(abono_data: CpAbonoRealCreate, session: SessionDep):
     session.refresh(abono)
     return abono
 
+@router.post("/registrar-abono")
+def crear_abono(
+    data: CpAbonoRealCreate,
+    session: SessionDep
+):
+
+    try:
+
+        resultado = registrar_abono_fifo(
+            session=session,
+            contract_id=data.contract_id,
+            amount=data.amount,
+            method=data.method,
+            reference=data.reference,
+            paid_date=data.paid_date
+        )
+
+        return resultado
+
+    except ValueError as e:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
+
+    except Exception:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Error al registrar el abono."
+        )
 
 @router.get("/cp-abonos-reales", response_model=list[CpAbonoReal])
 def listar_cp_abonos_reales(session: SessionDep):
