@@ -24,11 +24,11 @@ El CRUD de `cuotas_acordadas` está disponible en `/cuotas-acordadas` con `POST`
 # El env se encuentra dentro de la carpeta cursoFastApi
 # El comando a ejecutar para activar el entorno virtual es:
     'source ../ivan-venv/bin/activate'
-    'source desarollo/bin/activate'
     'source venv314/bin/activate'
     'deactivate' para desactivar el venv
 
     .\ivan-venv\Scripts\Activate
+    'source venv314/bin/activate'
 
 
 # Una vez activado el env se procede a correr el proyecto
