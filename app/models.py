@@ -473,6 +473,7 @@ class CpAbonoRealBase(SQLModel):
             # name="cp_abono_real_status",
         ),
     )
+    id_user_register: int
     cancelled_at: datetime | None = Field(
         default=None,
         sa_column=Column(DateTime(timezone=True), nullable=True),

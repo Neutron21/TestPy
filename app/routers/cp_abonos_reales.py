@@ -35,8 +35,9 @@ def crear_abono(
             contract_id=data.contract_id,
             amount=data.amount,
             method=data.method,
+            id_user_register=data.id_user_register,
             reference=data.reference,
-            paid_date=data.paid_date
+            paid_date=data.paid_date,
         )
 
         return resultado

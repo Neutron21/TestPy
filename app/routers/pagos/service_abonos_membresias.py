@@ -66,6 +66,7 @@ def registrar_abono_fifo(
                 "method": method,
                 "reference": reference,
                 "status": CpAbonoRealStatus.ACTIVO,
+                "id_user_register": id_user_register,
             }
         )
 
